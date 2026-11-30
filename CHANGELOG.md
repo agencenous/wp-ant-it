@@ -1,5 +1,9 @@
 # WP Ant IT changelog
 
+## 0.4.1
+
+- Update save method to assign ID after successful insert
+
 ## 0.4.0
 
 - Enhance save method to include force_insert parameter for better control over database operations
