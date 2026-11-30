@@ -101,7 +101,8 @@ class Model{
 		}
 		else{
 			if($wpdb->insert( $this->_manager->get_table_name(), $datas)){
-				return $wpdb->insert_id;
+				$this->id = $wpdb->insert_id;
+				return $this->id;
 			}
 			error_log("Fail INSERT {$this->_manager->get_table_name()}\t".json_encode($datas));
 
