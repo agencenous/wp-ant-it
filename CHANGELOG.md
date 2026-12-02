@@ -1,5 +1,9 @@
 # WP Ant IT changelog
 
+## 0.5.1
+
+- Register hooks only in WP context (fix automated tests)
+
 ## 0.5.0
 
 - Refactor to add backslashes for global function calls in Queen class and related filters
