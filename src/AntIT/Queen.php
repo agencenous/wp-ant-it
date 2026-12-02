@@ -12,77 +12,79 @@ function getQueen(string $prefix){
     return $GLOBALS['ant_it_queens'][$prefix];
 }
 
-// Register a new section in site-health in order to list managed SQL files and their versions
-\add_filter('site_status_tests', function($tests){
-    $tests['direct']['ant_it_sql_files'] = [
-        'label' => __('Managed SQL Files', 'ant-it'),
-        'test' => function() {
-            $sql_files = [];
-            foreach($GLOBALS['ant_it_queens'] as $queen){
-                foreach($queen->get_sql_files() as $file => $info){
-                    $sql_files[$file] = $info;
-                }
-            }
-            $result = [
-                'label' => __('Managed SQL Files', 'ant-it'),
-                'status'=> 'good',
-                'badge' => [
-                    'label' => __('Features'),
-                    'color' => 'blue',
-                ],
-                'description' => __('All tables are up to date.', 'ant-it'),
-                'test' => 'ant_it_sql_files',
-            ];
-            foreach($sql_files as $file => $info){
-                if(isset($info['version']['available_version']) && $info['version']['available_version'] !== $info['version']['current_version']){
-                    $result['status'] = 'critical';
-                    $result['badge']['color'] = 'red';
-                }
-            }
-            if($result['status'] == 'critical'){
-                $result['description'] = __('Some tables are not up to date.', 'ant-it') . $result['description'];
-            }
-            return $result;
-        }
-    ];
-    return $tests;
-});
-
-\add_filter( 'debug_information', function($info){
-    $info['ant_it_sql_files'] = [
-        'label' => __('Managed SQL File', 'ant-it'),
-        'fields' => [],
-    ];
-    global $wpdb;
-    foreach($GLOBALS['ant_it_queens'] as $queen){
-        foreach($queen->get_sql_files() as $file => $data){
-            $info['ant_it_sql_files']['fields'][$file] = [
-                'label' => $data['tablename'] ?? basename($file),
-                'value' => esc_html($data['version']['current_version'] ?? 'N/A'),
-            ];
-            if(isset($data['version']['available_version']) && $data['version']['available_version'] !== $data['version']['current_version']){
-                $info['ant_it_sql_files']['fields'][$file]['value'] .= ' (update available: ' . esc_html($data['version']['available_version']) . ')';
-                try {
-                    require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
-                    $sql_content = $queen->get_sql($file, $data['tablename'] ?? basename($file));
-                    dbdelta($sql_content);
-                    if(!empty($wpdb->last_error)){
-                        $info['ant_it_sql_files']['fields'][$file.'_error'] = [
-                            'label' => __('Error', 'ant-it'),
-                            'value' => $wpdb->last_error,
-                        ];
+if(function_exists('add_filter')){
+    // Register a new section in site-health in order to list managed SQL files and their versions
+    \add_filter('site_status_tests', function($tests){
+        $tests['direct']['ant_it_sql_files'] = [
+            'label' => __('Managed SQL Files', 'ant-it'),
+            'test' => function() {
+                $sql_files = [];
+                foreach($GLOBALS['ant_it_queens'] as $queen){
+                    foreach($queen->get_sql_files() as $file => $info){
+                        $sql_files[$file] = $info;
                     }
-                } catch (\Exception $e) {
-                    $info['ant_it_sql_files']['fields'][$file.'_error'] = [
-                            'label' => __('Error', 'ant-it'),
-                            'value' => $e->getMessage(),
-                        ];
+                }
+                $result = [
+                    'label' => __('Managed SQL Files', 'ant-it'),
+                    'status'=> 'good',
+                    'badge' => [
+                        'label' => __('Features'),
+                        'color' => 'blue',
+                    ],
+                    'description' => __('All tables are up to date.', 'ant-it'),
+                    'test' => 'ant_it_sql_files',
+                ];
+                foreach($sql_files as $file => $info){
+                    if(isset($info['version']['available_version']) && $info['version']['available_version'] !== $info['version']['current_version']){
+                        $result['status'] = 'critical';
+                        $result['badge']['color'] = 'red';
+                    }
+                }
+                if($result['status'] == 'critical'){
+                    $result['description'] = __('Some tables are not up to date.', 'ant-it') . $result['description'];
+                }
+                return $result;
+            }
+        ];
+        return $tests;
+    });
+
+    \add_filter( 'debug_information', function($info){
+        $info['ant_it_sql_files'] = [
+            'label' => __('Managed SQL File', 'ant-it'),
+            'fields' => [],
+        ];
+        global $wpdb;
+        foreach($GLOBALS['ant_it_queens'] as $queen){
+            foreach($queen->get_sql_files() as $file => $data){
+                $info['ant_it_sql_files']['fields'][$file] = [
+                    'label' => $data['tablename'] ?? basename($file),
+                    'value' => esc_html($data['version']['current_version'] ?? 'N/A'),
+                ];
+                if(isset($data['version']['available_version']) && $data['version']['available_version'] !== $data['version']['current_version']){
+                    $info['ant_it_sql_files']['fields'][$file]['value'] .= ' (update available: ' . esc_html($data['version']['available_version']) . ')';
+                    try {
+                        require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
+                        $sql_content = $queen->get_sql($file, $data['tablename'] ?? basename($file));
+                        dbdelta($sql_content);
+                        if(!empty($wpdb->last_error)){
+                            $info['ant_it_sql_files']['fields'][$file.'_error'] = [
+                                'label' => __('Error', 'ant-it'),
+                                'value' => $wpdb->last_error,
+                            ];
+                        }
+                    } catch (\Exception $e) {
+                        $info['ant_it_sql_files']['fields'][$file.'_error'] = [
+                                'label' => __('Error', 'ant-it'),
+                                'value' => $e->getMessage(),
+                            ];
+                    }
                 }
             }
         }
-    }
-    return $info;
-});
+        return $info;
+    });
+}
 
 class Queen{
 
