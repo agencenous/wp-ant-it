@@ -13,7 +13,7 @@ function getQueen(string $prefix){
 }
 
 // Register a new section in site-health in order to list managed SQL files and their versions
-add_filter('site_status_tests', function($tests){
+\add_filter('site_status_tests', function($tests){
     $tests['direct']['ant_it_sql_files'] = [
         'label' => __('Managed SQL Files', 'ant-it'),
         'test' => function() {
@@ -48,7 +48,7 @@ add_filter('site_status_tests', function($tests){
     return $tests;
 });
 
-add_filter( 'debug_information', function($info){
+\add_filter( 'debug_information', function($info){
     $info['ant_it_sql_files'] = [
         'label' => __('Managed SQL File', 'ant-it'),
         'fields' => [],
@@ -112,7 +112,7 @@ class Queen{
 
     public function display_notices()
     {
-        if(current_user_can('manage_options')) {
+        if(\current_user_can('manage_options')) {
             foreach ($this->notices as $file => $message) {
                 echo '<div class="notice notice-error"><strong>' . esc_html(basename($file)) . '</strong><p>' . esc_html($message) . '</p></div>';
             }
@@ -216,8 +216,8 @@ class Queen{
             Throw new \Exception("SQL file not found: " . $sql_path);
         }
         $option = $this->prefix .'sql_' . basename($sql_path);
-        $current_db_version = get_option($option);
-        $sql_infos = get_file_data($sql_path, array('Author' => '-- Author', 'Version' => '-- Version'));
+        $current_db_version = \get_option($option);
+        $sql_infos = \get_file_data($sql_path, array('Author' => '-- Author', 'Version' => '-- Version'));
         $version_info = [
             'current_version' => $current_db_version,
             'available_version' => $sql_infos['Version'] ?? null,
@@ -229,7 +229,7 @@ class Queen{
                 if(defined('WP_DEBUG') && WP_DEBUG) {
                     error_log("[AntIT] Execute query:\n" . $sql_content);
                 }
-                $executed_queries = dbDelta($sql_content);
+                $executed_queries = \dbDelta($sql_content);
                 foreach ($executed_queries as $query) {
                     if(defined('WP_DEBUG') && WP_DEBUG) {
                         error_log("[AntIT] Executed query:\n" . $query);
@@ -243,7 +243,7 @@ class Queen{
                     $this->notices[basename($sql_path). ' v'.$sql_infos['Version']] = $wpdb->last_error.' ('.$sql_path.')';
                 }
                 else{
-                    update_option($option, $sql_infos['Version']);
+                    \update_option($option, $sql_infos['Version']);
                     $version_info['current_version'] = $sql_infos['Version'];
                 }
             }
