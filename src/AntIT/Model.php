@@ -2,7 +2,7 @@
 
 namespace AntIT;
 
-class Model{
+class Model implements \JsonSerializable{
 	public $id;
 
 	public $_manager = null;
@@ -125,6 +125,31 @@ class Model{
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * Get the model as an array suitable for serialization.
+	 *
+	 * @return array The model data as an array.
+	 */
+	public function serialize(): array {
+		$mirror = (array) $this;
+		// remove keys starting by "_"
+		foreach($mirror as $key => $value){
+			if(str_starts_with($key, '_')){
+				unset($mirror[$key]);
+			}
+		}
+		return $mirror;
+	}
+
+	/**
+	 * Get the model as an array suitable for JSON serialization.
+	 *
+	 * @return array The model data as an array.
+	 */
+	public function jsonSerialize(): array {
+		return $this->serialize();
 	}
 
 }
