@@ -1,5 +1,10 @@
 # WP Ant IT changelog
 
+## 0.5.0
+
+- Refactor to add backslashes for global function calls in Queen class and related filters
+- Implement JsonSerializable interface and add serialize method for model data
+
 ## 0.4.1
 
 - Update save method to assign ID after successful insert
